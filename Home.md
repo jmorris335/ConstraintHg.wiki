@@ -11,6 +11,12 @@ The goal of the ConstraintHg package is to allow developers to create universal,
 Where $r$ is the radius, $g$ is the gravitational acceleration, and $\theta$, $\omega$, and $\alpha$ are the angular position, velocity, and acceleration respectively. Note that the last two equations define a Eulerian first-order integration. 
 
 ### Initialization
+You'll need to start by importing the package into your script.
+```python
+from constrainthg.hypergraph import Hypergraph, Node
+import constrainthg.relations as R
+```
+
 Each variable in the system should have its own node in the hypergraph. The easiest way to do this is to initialize the variables as nodes. The syntax is `Node(<label>, <initial value>)`. Other parameters can be called such as units and descriptions which are convenient for documentation. 
 ```python
 g = Node("gravity", -10)
