@@ -4,8 +4,8 @@ This page introduces the ConstraintHg package. For the theory of constraint hype
 The goal of the ConstraintHg package is to allow developers to create universal, simulatable system models. To help motivate the concepts, this tutorial will follow along with the pendulum demo in the [demos package](https://github.com/jmorris335/ConstraintHg/blob/main/demos/demo_pendulum.py). This example builds a model of a pendulum with damping, with dynamic equations given as:
 - $\alpha = -\frac{g}{r}\sin\theta$ *(no damping)*
 - $\alpha = -\frac{g}{r}\sin\theta - c\omega$ *(damping)*
-- $\omega_{i+1} = \delta{}t * \alpha_{i+1} + \omega_i$
-- $\theta{i+1} = \delta{}t * \omega_{i+1} + \theta$
+- $\omega_{i+1} = \Delta{}t * \alpha_{i+1} + \omega_i$
+- $\theta_{i+1} = \Delta{}t * \omega_{i+1} + \theta$
 
 Where $r$ is the radius, $g$ is the gravitational acceleration, and $\theta$, $\omega$, and $\alpha$ are the angular position, velocity, and acceleration respectively. Note that the last two equations define a Eulerian first-order integration. 
 
