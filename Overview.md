@@ -11,19 +11,19 @@ Constraint hypergraphs are *hyper*graphs, meaning that these relationships can i
 It helps to have a basic example to demonstrate the functionality of a constraint hypergraph. Let's consider a pendulum with a mass $m$, a radius $r$, and angular position of $\theta$, as shown in  [Figure 1](#fig1).
 
 ![image](https://github.com/user-attachments/assets/c5a77507-bdca-432a-8d3d-b881bec5f26e)
-###### Figure 1: Pendulum free body diagram {#fig1}
+##### Figure 1: Pendulum free body diagram {#fig1}
 
 The angular acceleration ($\alpha$) of the pendulum is given as $\alpha = -\frac{g}{m}\sin\theta$. This is a relationship, or in other words a constraint--the values of $\alpha$ are determined by the combined values of $g$, $m$, and $\theta$. We could put these all into a single edge, but it's usually better practice to break them up into many edges each performing a single operation. This is more verbose, but allows us to make connections with intermediate variables that we might otherwise hide. The hypergraph is show in [Figure 2](#fig2), with these intermediate nodes in grey.
 
 ![image](https://github.com/user-attachments/assets/7ae8b1a4-aa20-4c07-973e-4ced79c42c13)
-###### Figure 2: Constraint hypergraph for a simple pendulum {#fig2}
+##### Figure 2: Constraint hypergraph for a simple pendulum {#fig2}
 
 A constraint hypergraph represents all the knowledge known about system. In this case, the only thing we know about our pendulum is that single equation, though as seen we've broken that algebraic expression into 4 different relationships. However, we can describe more relationships in the system. For instance, if we know the damping coefficient $c$ and the angular velocity $\omega$  for the pendulum, then we can expand the initial equation to say that $\alpha = -\frac{g}{m}\sin\theta - c\omega$. But before we add this new relationship to the graph, we should note that many of the variables used in the second equation are already in the graph (as shown in [Figure 2](#fig2)). The solution is to add new edges to the preexisting variables, so that we don't have duplicate nodes in the final hypergraph. The expanded hypergraph is shown in [Figure 3](#fig3).
 
 ![image](https://github.com/user-attachments/assets/a8d0cc68-4924-488e-b26c-4cb3d6d3341d)
-###### Figure 3: Expanded constraint hypergraph for a pendulum with damping {#fig3}
+##### Figure 3: Expanded constraint hypergraph for a pendulum with damping {#fig3}
 
-Take note that the $\alpha$ node in [[#Figure 3 Expanded constraint hypergraph for a pendulum with damping|Figure 3]] has two edges leading to it, showing that there are two possible ways to constrain its values. This is a flavor of constraint hypergraphs that allows competing constraints--a normal constraint diagram would not permit a variable to be constrained by two different, overlapping constraints. But in this case by allowing the dual relationships we have indicated that there are at least two possible models that can be used to solve for $\alpha$ (in this case one with and one without damping). During simulation, if we have a damping coefficient, the solver has to select which model will be active at any given time. 
+Take note that the $\alpha$ node in [Figure 3](#fig3) has two edges leading to it, showing that there are two possible ways to constrain its values. This is a flavor of constraint hypergraphs that allows competing constraints--a normal constraint diagram would not permit a variable to be constrained by two different, overlapping constraints. But in this case by allowing the dual relationships we have indicated that there are at least two possible models that can be used to solve for $\alpha$ (in this case one with and one without damping). During simulation, if we have a damping coefficient, the solver has to select which model will be active at any given time. 
 
 The takeaway is that the constraint hypergraph shows not just a single way to simulate the system, it shows *every* way to simulate the system--every possible model we can construct.[^1] We could add more edges and nodes to the graph if we knew relationships between $\alpha$ and $\omega$, or $\omega$ and $\theta$, or any other variable we want to virtually observe. The constraint hypergraph captures them all and provides the solver the ability to distinguish between them, chain edges together (path finding), and select preferred models. For a full implementation see the [Pendulum demo](https://github.com/jmorris335/ConstraintHg/blob/main/demos/demo_pendulum.py) in the package.
 ## What are they used for
