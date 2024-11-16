@@ -97,7 +97,8 @@ hg.addEdge(F, alpha, R.Rmean, label='F->alpha', index_offset=1)
 ```
 This indicates that the node `alpha` is constrained to be the value of the node `F` and that whenever this constraint is applied the index of `alpha` should be increased by one.
 
-You might also have times when you need to reference a variable at a specific index, say the initial value of a variable, or the one from a previous instance. For example, equation 3 $\left( \omega_{i+1} = \Delta{}t * \alpha_{i+1} + \omega_i \right)$ should only reference a the latest solved instance of $\alpha$: $\alpha_{i+1}$. In this case you can access the index of a variable by passing it as another source node. You can see this in the following calls for integrating $\omega$ and $\theta$:
+### Conditional Viability
+You might also have times when you need to reference a variable at a specific index, say the initial value of a variable, or the one from a previous instance. For example, equation 3 $\left( \omega_{i+1} = \Delta{}t * \alpha_{i+1} + \omega_i \right)$ should only reference a the latest solved instance of $\alpha$: $\alpha_{i+1}$. In this case you can access the index of a variable by passing it as another source node. The syntax for doing so is `<label of the index psuedonode>: (<label of the actual node>, 'index')`. You can see this in the following calls for integrating $\omega$ and $\theta$:
 
 ```python
 hg.add_edge({'s1': alpha, 's4': ('s1', 'index'),
@@ -112,5 +113,15 @@ hg.add_edge({'s1': omega, 's4': ('s1', 'index'),
             label='(omega, theta, t)->theta',
             via=lambda s4, s5, **kwargs: s4 - 1 == s5) 
 ```
+*Note that these calls require you to provide a keyword label for each source node, so the set of source nodes must be passed as a `dict`.*
 
-Note that these calls require you to provide a keyword label for each source node, so the set of source nodes must be passed as a `dict`. 
+A new parameter being passed in the above code is `via`, which stands for "viability." The `via` condition is a boolean function that must be satisfied in order for the edge to be solved. These arguments have the same syntax as the normal relation, meaning you can call specific function keywords and must allow for other inputs using `*args, **kwargs`. The default argument for `via` always returns true, meaning that an edge is always solveable. In the case above though, we override this viability with our own function that specifies that the index of `alpha` (labeled as `s4`) must be one greater than the index of `omega` (labeled as `s5`). 
+
+Conditional viability is a powerful concept that allows us to create relationships between only a subset of values in a variable. For instance, say you have a variable for whether a door is open, with possible values `['is_open', 'is_closed']`, and another variable specifying whether the door is locked, with values `['is_locked', 'is_unlocked']`. You want to indicate that the door is always unlocked if it is open. But you don't necessarily know if the door is locked if it's closed. In order to add the edge, you'll need to add a viability method that resolves to true only if the door is open. Such an edge might look like: `lambda door_status, *args, **kwargs : door_status == 'is_open'`. Then, if the door is not open, the edge will not be solved.
+
+### Simulation
+We're finally ready to simulate our hypergraph. You can first make sure that all the nodes connected to each other correctly by recursively printing out the hypergraph:
+
+```python
+hg.printPaths('theta')
+```
