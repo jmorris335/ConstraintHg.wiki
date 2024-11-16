@@ -47,6 +47,15 @@ A digital twin is a set of models being fed data from a real world system. In pr
 ### Model selection
 A hypergraph represents all possible models of a system. By providing a cost associated with calculating each graph edge, a solver can choose a preferred model to use in a specific circumstance, such as one that minimizes uncertainty, disruption, computation time, or achieves a certain output. This can even happen mid-simulation, such as jumping between a linear and non-linear model as variables change throughout a simulation run.
 
+## Applications
+To provide context for constraint hypergraphs, here are a few practical cases where hypergraphs can be of use:
+
+### Inter-team organization
+If a company has many teams working in parallel on a project, it can be difficult to share knowledge gained about the system as a whole. But any team member who learns something about the project can add it to a project-wide constraint hypergraph. Although the person might not understand the whole system, each individual contribution is still curated by the constraint hypergraph, growing the body of knowledge for the entire company. In this case, structure of the hypergraph (mostly) keeps edges from causing inconsistencies, providing a quick, painless, and powerful way to preserve and combine individual contributions.
+
+### Change disruption propagation
+It can be difficult to tell what impact changing a product, specification, or organization might have. Constraint hypergraphs keep track of large, complex systems without losing the ability to reason across the system as a whole. A product manager could simulate making multiple changes by tweaking values in the constraint hypergraph and observing the response across many different domains, quickly estimating cost, time, and safety risks.
+
 ***
 #### Footnotes:
 <b name="f1">1:</b> The definition of a model employed here is of a set of relationships between a set of variables. That means that every algebraic equation you have used is a model and every system of equations. CAD models fit this context as well, as they constrain the positions of geometric features relative to each other. This definition also covers flow charts, Markov processes, block diagrams, Petri nets, and really most modeling frameworks! We call the combination of known relationships and variables the *model space*. [[Back]](#a1)
