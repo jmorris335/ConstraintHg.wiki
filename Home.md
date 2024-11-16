@@ -69,3 +69,13 @@ hg.add_edge([s_theta, 'g/r'], F, R.Rmultiply, label='(sine, b1)->F')
 hg.add_edge([omega, c], 'beta2', R.Rmultiply, label='(omega, c)->b2')
 ```
 
+### Cycles
+Normal constraint networks do not permit cycles, and for good reason. A cycle indicates that the value of a variable is dependent upon itself, an illogical proposition. However, there are many instances where variables can have multiple values, such as a variable that varies in time. In this case each progressive value of the variable *can* be dependent upon previous values of itself. This kind of relationships can be modeled easily enough: just make a different node for every instance of a variable. Let's say for example, that we wanted to solve for the position $x$ of a car moving at constant velocity $v$. The first step would be to set the starting position $x_0$ and add it to the hypergraph. We can then add another node for the position after $\Delta{}t$ seconds had gone by and call it $x_1$. The relationship between $x_1$ and $x_0$ is $x_1 = x_0 + v\Delta{}t$, which we can easily make into a hyperedge. We could repeat this process for the position after $2\Delta{}t$ seconds had gone by, noting that $x_2 = x_1 + v\Delta{}t$. This results in a drawn out hypergraph similar to the one shown in [Figure 1](#figure-1-a-simple-hypergraph-explicitly-mapping-out-the-relationships-between-variables).
+
+#### Figure 1: A simple hypergraph explicitly mapping out the relationships between variables.
+<img width="681" alt="image" src="https://github.com/user-attachments/assets/d42a03a5-9fd8-4e62-81bd-92a99c94b77e">
+
+But it's not difficult to recognize a more succinct relationship: $x_{i+1} = x_i + v\Delta{}t$. But how do we add the variables $x_i$ and $x_{i+1}$ to the hypergraph? The trick is to use cycles. Cycles enable arbitrary indexing of a variable, allowing us to express these recursive type expressions without have to explicitly map out every singe instance of a variable, as shown in [Figure 2](#figure-2-a-non-simple-hypergraph-with-a-cycle). 
+
+#### Figure 2: A non-simple hypergraph with a cycle.
+<img width="681" alt="image" src="https://github.com/user-attachments/assets/cb8387cc-e005-4ed9-9247-2599f76f323b">
