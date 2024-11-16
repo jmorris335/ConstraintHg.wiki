@@ -51,14 +51,22 @@ def subtract_A_from_B(A, B, *args, **kwargs):
    return A - B
 ```
 
-To simplify coding, many relationships with the proper format have been specified in the [relations.py](https://github.com/jmorris335/ConstraintHg/blob/main/src/constrainthg/relations.py) module. These are imported into the script with `import constrainthg.relations as R`, and then called as `R.Rsubtract` for example. 
+To simplify coding, many relationships with the proper format have been specified in the [relations.py](https://github.com/jmorris335/ConstraintHg/blob/main/src/constrainthg/relations.py) module. These are imported into the script with `import constrainthg.relations as R`, and then called as `R.Rsubtract` for example. We'll use mostly these provided relations in the demo, but we will need one custom function for the Eulerian integration. Let's define it now so we can pass it later on:
+
+```python
+def integrate(s1, s2, s3, **kwargs):
+    """First order Euler integrator, where s3 is the timestep."""
+    return s1 * s3 + s2
+```
+
+*Note that the keywords are `s1`, `s2`, etc. The "s" stands for source, as in "source node one". This is the default keyword scheme. Although you can define you own naming scheme in most cases, the documentation uses this convention.*
 
 Returning to the pendulum, let's put in some of the more simple edges. First we need to make the hypergraph:
 ```python
 hg = Hypergraph()
 ```
 
-and then call the `Hypergraph.add_edge()` method. The syntax is `add_edge([<node1>, <node2>, ...], <target_node>, <relation>, <label>)`. You can also pass specific keyword arguments by passing a dictionary of source nodes rather than a list, this allows you to reference the nodes by the passed keywords in the constraint method.
+and then call the `Hypergraph.add_edge()` method. The syntax is `add_edge([<node1>, <node2>, ...], <target_node>, <relation>, <label>)`. You can also pass specific keyword arguments by passing a dictionary of source nodes rather than a list, this allows you to reference the nodes by the passed keywords in the constraint method. The `label` is a string ID that helps us uniquely identify the edge.
 
 ```python
 hg.add_edge(theta0, theta, R.Rmean, label='theta0->theta')
@@ -79,3 +87,30 @@ But it's not difficult to recognize a more succinct relationship: $x_{i+1} = x_i
 
 #### Figure 2: A non-simple hypergraph with a cycle.
 <img width="681" alt="image" src="https://github.com/user-attachments/assets/cb8387cc-e005-4ed9-9247-2599f76f323b">
+
+Though useful to the point of being essential to a constraint hypergraph's Cycles also cause significant technical problems that have to be addressed. The first is that we need a way to identify which instance of a variable is being referenced in the graph, because $x_1$ might be related to $x_0$, but $x_{308}$ is not! So we introduce a *index* that allows us to note which version of a variable we're dealing with. ConstraintHg will keep track of indices for us, but whenever we have a cycle (where a variable becomes dependent upon itself) we need to manually indicate the index to employ. 
+
+This occurs in the pendulum when we integrate the values (refer to the last two equations given at the beginning). In these cases, we have to indicate that the acceleration $\alpha$ being solved for by the model is really $alpha_{i+1}$. The way to do this is supplying the `index_offset` parameter to the `add_edge` function call:
+
+```python
+hg.addEdge(F, alpha, R.Rmean, label='F->alpha', index_offset=1)
+```
+This indicates that the node `alpha` is constrained to be the value of the node `F` and that whenever this constraint is applied the index of `alpha` should be increased by one.
+
+You might also have times when you need to reference a variable at a specific index, say the initial value of a variable, or the one from a previous instance. For example, equation 3 $\left( \omega_{i+1} = \Delta{}t * \alpha_{i+1} + \omega_i \right)$ should only reference a the latest solved instance of $\alpha$: $\alpha_{i+1}$. In this case you can access the index of a variable by passing it as another source node. You can see this in the following calls for integrating $\omega$ and $\theta$:
+
+```python
+hg.add_edge({'s1': alpha, 's4': ('s1', 'index'),
+            's2': omega, 's5': ('s2', 'index'),
+            's3': time_step,}, omega, integrate,
+            label='(alpha, omega, t)->omega',
+            via=lambda s4, s5, **kwargs: s4 - 1 == s5)
+
+hg.add_edge({'s1': omega, 's4': ('s1', 'index'),
+            's2': theta, 's5': ('s2', 'index'),
+            's3': time_step,}, theta, integrate, 
+            label='(omega, theta, t)->theta',
+            via=lambda s4, s5, **kwargs: s4 - 1 == s5) 
+```
+
+Note that these calls require you to provide a keyword label for each source node, so the set of source nodes must be passed as a `dict`. 
