@@ -125,3 +125,24 @@ We're finally ready to simulate our hypergraph. You can first make sure that all
 ```python
 hg.printPaths('theta')
 ```
+
+Once you've checked the model, solve for $\alpha$ by calling the `solve` method on the hypergraph class. It really is that easy! Note that you can pass initial values to the `solve` method, but we don't have to since we set these when we first created the Nodes.
+
+```python
+alpha_val, found_values = hg.solve(alpha_val, to_print=True)
+print(t)
+```
+
+The values returned by `solve` are a `TNode` and a dictionary of the values found for each variable. This might not be every variable in the graph, because we might not have needed every variable in order to solve for the value of $\alpha$. The `TNode` is a special type of node that structured as a recursive tree. This is because a path through a hypergraph is always a tree, so our valid solution solving for $\alpha$ is actually a tree with our initial values as leaves and the solved value ($\alpha$) as its root. Setting the parameter `to_print` to `True` causes the solver to print out this path, which is fine for a short path like this. Longer paths can take longer to print than they do to solve though, so the default for this parameter is `False`.
+
+Printing the `TNode` outputs it's value, index, and cost. Note that we didn't pass a cost (or weight) to any of our edges, so they each assumed a default cost of 1.0. The takeaway from this is that the cost here indicates how many edges are in our solution tree, or how many steps the solver took in the found path. Because the solver performs a BFS minimizing cost, this will always be the shortest path (if such a path can be found), though we can change this by changing the default costs.
+
+It's more common to want to find many values of $\alpha$ or $\theta$, not just the first one, especially since we have set up our cycle so effectively. To do this we can create a new node that is the same value of $\theta$ but which can only be set if the index of $\theta$ is a specified amount, say five. Then we solve for this new node, which will guarantee that the value of $theta$ will have to have been solved for at least five times.
+
+```python
+hg.add_edge({'s1':theta, 's2':('s1', 'index'), 'final theta', R.equal('s1'), 
+        via=lambda s2, *args, **kwargs : s2 >= 5, label='final theta')
+
+final_theta, found_values = hg.solve('final theta')
+```
+
