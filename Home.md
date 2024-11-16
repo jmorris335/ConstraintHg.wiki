@@ -158,7 +158,7 @@ The astute reader might have noticed that we have not added damping to the hyper
 hg.add_edge({'s1':F, 's2':'beta2'}, alpha, R.Rsubtract, 
            label='(F, b2)->alpha', edge_props='LEVEL', index_offset=1)
 ```
-*Note that the `edge_props` attribute is shorthand to set a viability condition that the indexes of all source nodes must be equivalent.```
+*Note that the `edge_props` attribute is shorthand to set a viability condition that the indexes of all source nodes must be equivalent.*
 
 However, the problem is that we've now combined multiple models with cycles. If you add the damping edge and solve for $\theta$, you might notice that solving for the first (or second) instance of $\theta$ works fine. Same with $\theta_3, \theta_4,$ and even $\theta_5$. However, much more than this and you get dramatic slowdown. Is that because the solver is broken?
 
