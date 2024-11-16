@@ -7,20 +7,20 @@ Constraint hypergraphs are composed of nodes and edges. Each node represents a s
 
 Constraint hypergraphs are *hyper*graphs, meaning that these relationships can involve multiple variables. The framework allows that edges may have many variables in their source set (or domain), which together constrain a single variable as a target (or codomain). For instance, given three variables $A$, $B$, and $C$, we could define an edge stipulating that $A + B = C$. This edge declares that every value in $C$ is constrained to be the sum of the values of $A$ and $B$. This is a hyperedge with $\lbrace A, B \rbrace$ as its source set and $C$ as its target.
 
-## First Example
+## First example
 It helps to have a basic example to demonstrate the functionality of a constraint hypergraph. Let's consider a pendulum with a mass $m$, a radius $r$, and an angular position of $\theta$, as shown in  [Figure 1](#figure-1:-pendulum-free-body-diagram).
 
 <img width="200" style="text-align: center;" alt="Pendulum free body diagram" src="https://github.com/user-attachments/assets/c5a77507-bdca-432a-8d3d-b881bec5f26e">
 
 #### Figure 1: Pendulum free body diagram
 
-The angular acceleration ($\alpha$) of the pendulum is given as $\alpha = -\frac{g}{m}\sin\theta$. This is a relationship, or in other words a constraint–the values of $\alpha$ are determined by the combined values of $g$, $m$, and $\theta$. We could put these all into a single edge, but it's usually better practice to break them up into many edges each performing a single operation. This is more verbose, but allows us to make connections with intermediate variables that we might otherwise hide. The hypergraph is show in [Figure 2](#figure-2:-constraint-hypergraph-for-a-simple-pendulum), with these intermediate nodes in grey.
+The angular acceleration ($\alpha$) of the pendulum is given as $\alpha = -\frac{g}{m}\sin\theta$. This is a relationship, or in other words a constraint–the values of $\alpha$ are determined by the combined values of $g$, $m$, and $\theta$. We could put these all into a single edge, though it's better practice to break them up into many edges where each edge represents a single operation. This results with more edges, but this allows us to make connections with intermediate variables that we might otherwise hide. The hypergraph is shown in [Figure 2](#figure-2:-constraint-hypergraph-for-a-simple-pendulum), with these intermediate nodes in grey.
 
 <img height="250" style="text-align: center; object-fit: cover;" alt="Constraint hypergraph for a simple pendulum" src="https://github.com/user-attachments/assets/86367294-e0cf-4de3-bfa2-6952529ae693">
 
 #### Figure 2: Constraint hypergraph for a simple pendulum
 
-A constraint hypergraph represents all the knowledge known about system. In this case, the only thing we know about our pendulum is that single equation, though as seen we've broken that algebraic expression into 4 different relationships. However, we can describe more relationships in the system. For instance, if we know the damping coefficient $c$ and the angular velocity $\omega$  for the pendulum, then we can expand the initial equation to say that $\alpha = -\frac{g}{m}\sin\theta - c\omega$. But before we add this new relationship to the graph, we should note that many of the variables used in the second equation are already in the graph (as shown in [Figure 2](#figure-2:-constraint-hypergraph-for-a-simple-pendulum)). The solution is to add new edges to the preexisting variables, so that we don't have duplicate nodes in the final hypergraph. The expanded hypergraph is shown in [Figure 3](#figure-3:-expanded-constraint-hypergraph-for-a-pendulum-with-damping).
+A constraint hypergraph represents all the knowledge known about a system. In this case, the only thing we know about our pendulum is the original equation, though as seen in [Figure 1](#figure-1-pendulum-free-body-diagram) we've broken that algebraic expression into 4 different relationships. However, we can describe more relationships in the system. For instance, if we know the damping coefficient $c$ and the angular velocity $\omega$  for the pendulum, then we can expand the initial equation to say that $\alpha = -\frac{g}{m}\sin\theta - c\omega$. But before we add this new relationship to the graph, we should note that many of the variables used in the second equation are already in the graph (as shown in [Figure 2](#figure-2:-constraint-hypergraph-for-a-simple-pendulum)). The solution is to add new edges to the preexisting variables, so that we don't have duplicate nodes in the final hypergraph. The expanded hypergraph is shown in [Figure 3](#figure-3:-expanded-constraint-hypergraph-for-a-pendulum-with-damping).
 
 <img height="250" alt="Expanded constraint hypergraph for a pendulum with damping" src="https://github.com/user-attachments/assets/07e06962-9e8e-41b4-bda0-a5705f8a58d6">
 
@@ -44,10 +44,10 @@ A simulation is the artificial generation of data. A simulation requires inputs 
 
 Simulation in a constraint hypergraph is natural and powerful. Because of how the edges are constructed, simulation is enforced at every level of the system. You can choose any variables in the hypergraph and a solver can imply any other values of the system (if there are relationships that constrain them). You can also call this a reasoner, that given knowledge about a system, a constraint hypergraph enables an agent to reason over the system and come to new conclusions based on the existing models.
 
-### Digital Twins
+### Digital twins
 A digital twin is a set of models being fed data from a real world system. Typically digital twins are spread across the digital ecosystem, with models existing in multiple locations, data being pulled in from different sensors and stored in varied databases, all spun together into a messy, volatile system managed by the digital thread. Constraint hypergraphs simplify this setup by bringing each variable and each model together into a single place. Further benefit is obtained by the simulation abilities of constraint hypergraphs, which allow agents (both human and autonomous) to extract information about the twinned system from the model/data combination.
 
-### Model Selection
+### Model selection
 A hypergraph represents all possible models of a system. This often means models can compete with each other. By assigning weights to the graph edges, a solver can determine the optimum model to use in a specific circumstance, such as one that minimizes uncertainty, computation time, or achieves a certain output. This can even happen mid-simulation, such as jumping between a linear and non-linear model as variables change throughout a simulation run.
 
 [^1]: The definition of a model employed here is of a set of relationships between a set of variables. That means that every algebraic equation you have used is a model and every system of equations. CAD models fit this context as well, as they constrain the positions of geometric features relative to each other. This definition also covers flow charts, Markov processes, block diagrams, Petri nets, and really most modeling frameworks! We call the combination of known relationships and variables the *model space*.
