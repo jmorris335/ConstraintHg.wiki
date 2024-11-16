@@ -80,12 +80,12 @@ hg.add_edge([omega, c], 'beta2', R.Rmultiply, label='(omega, c)->b2')
 ### Cycles
 Normal constraint networks do not permit cycles, and for good reason. A cycle indicates that the value of a variable is dependent upon itself, an illogical proposition. However, there are many instances where variables can have multiple values, such as a variable that varies in time. In this case each progressive value of the variable *can* be dependent upon previous values of itself. This kind of relationships can be modeled easily enough: just make a different node for every instance of a variable. Let's say for example, that we wanted to solve for the position $x$ of a car moving at constant velocity $v$. The first step would be to set the starting position $x_0$ and add it to the hypergraph. We can then add another node for the position after $\Delta{}t$ seconds had gone by and call it $x_1$. The relationship between $x_1$ and $x_0$ is $x_1 = x_0 + v\Delta{}t$, which we can easily make into a hyperedge. We could repeat this process for the position after $2\Delta{}t$ seconds had gone by, noting that $x_2 = x_1 + v\Delta{}t$. This results in a drawn out hypergraph similar to the one shown in [Figure 1](#figure-1-a-simple-hypergraph-explicitly-mapping-out-the-relationships-between-variables).
 
-#### Figure 1: A simple hypergraph explicitly mapping out the relationships between variables.
+#### Figure 1: A simple hypergraph explicitly mapping out the relationships between variables
 <img width="681" alt="image" src="https://github.com/user-attachments/assets/d42a03a5-9fd8-4e62-81bd-92a99c94b77e">
 
 But it's not difficult to recognize a more succinct relationship: $x_{i+1} = x_i + v\Delta{}t$. But how do we add the variables $x_i$ and $x_{i+1}$ to the hypergraph? The trick is to use cycles. Cycles enable arbitrary indexing of a variable, allowing us to express these recursive type expressions without have to explicitly map out every singe instance of a variable, as shown in [Figure 2](#figure-2-a-non-simple-hypergraph-with-a-cycle). 
 
-#### Figure 2: A non-simple hypergraph with a cycle.
+#### Figure 2: A non-simple hypergraph with a cycle
 <img width="681" alt="image" src="https://github.com/user-attachments/assets/cb8387cc-e005-4ed9-9247-2599f76f323b">
 
 Though useful to the point of being essential to a constraint hypergraph's Cycles also cause significant technical problems that have to be addressed. The first is that we need a way to identify which instance of a variable is being referenced in the graph, because $x_1$ might be related to $x_0$, but $x_{308}$ is not! So we introduce a *index* that allows us to note which version of a variable we're dealing with. ConstraintHg will keep track of indices for us, but whenever we have a cycle (where a variable becomes dependent upon itself) we need to manually indicate the index to employ. 
@@ -145,4 +145,48 @@ hg.add_edge({'s1':theta, 's2':('s1', 'index'), 'final theta', R.equal('s1'),
 
 final_theta, found_values = hg.solve('final theta')
 ```
+
+### Model complexity
+Up to know the hypergraph we have made looks something like this (with intermediate nodes removed):
+
+#### Figure 3: Pendulum hypergraph
+<img width="883" alt="image" src="https://github.com/user-attachments/assets/5512efdb-629c-46e7-9ac4-f919afc1442e">
+
+The astute reader might have noticed that we have not added damping to the hypergraph yet. That's not because we don't know how, the edge is simple to add:
+
+```python
+hg.add_edge({'s1':F, 's2':'beta2'}, alpha, R.Rsubtract, 
+           label='(F, b2)->alpha', edge_props='LEVEL', index_offset=1)
+```
+*Note that the `edge_props` attribute is shorthand to set a viability condition that the indexes of all source nodes must be equivalent.```
+
+However, the problem is that we've now combined multiple models with cycles. If you add the damping edge and solve for $\theta$, you might notice that solving for the first (or second) instance of $\theta$ works fine. Same with $\theta_3, \theta_4,$ and even $\theta_5$. However, much more than this and you get dramatic slowdown. Is that because the solver is broken?
+
+Actually, it's because we've found a chokepoint: combining multiple model options with a cycle. Now every time the solver goes around the cycle it will find two possible values for $\alpha$: one considering damping, and one without. Each of these values represents a unique path through the graph that must be advanced by the solver--after all, the solver doesn't know which one of these paths will wind up being the one that ends up solving for the final node. However, because of the way we have our model set up, each value for $\alpha$ gets used to solve for a new value of $\theta$ and $\omega$, creating new paths, each of which will result in the generation of two new values of $\alpha$. If you do an analysis, the bifurcation results in the creation of $n_i(n_i + 1)$ new paths for every $i$-th cycle we iterate through. The number of paths at each cycle are shown in the following table:
+
+| $i$ | Paths (n) |
+| --- | --- |
+| 0 | 1 |
+| 1 | 2 |
+| 2 | 6 |
+| 3 | 42 |
+| 4 | 1,806 |
+| 5 | 3,263,442 |
+| 6 | 10,650,056,950,806 |
+
+As can be seen from the table, this isn't just exponential growth, this is factorial exponential growth, growing so quickly that after just 8 cycles the number of paths outnumbers the number of atoms in the universe by nearly 8 to 1. Though pruning strategies exist, the best way to handle this is to bite the bullet and to avoid cycles with competing models. If you're building a hypergraph for model selection, then keep your cycles short or expand them out explicitly like in [Figure 1](#figure-1-a-simple-hypergraph-explicitly-mapping-out-the-relationships-between-variables). If you need high-index count cycling, then turn off competing edges so that you don't generate multiple possible values for the variables in the cycle. 
+
+In this case, we'll comment out the less-accurate edge predicting alpha without damping, leaving only the damping model in our hypergraph. Then we can change the viability function for our final node to only be true (thus ending the simulation) when $\theta$ and $\omega$ are below a certain magnitude, indicating settling. For instance: 
+
+```python
+hg.add_edge({'s1':theta, 's2':('s1', 'index'), 's3': omega}, 'final theta', R.equal('s1'), 
+        #    via=lambda s2, **kwargs : s2 >= 5, label='final theta')
+           via=lambda s1, s3, **kwargs : abs(s1) < .05 and abs(s3) < .05, edge_props='LEVEL')
+```
+
+If you solve this graph, the solver will have to iterate through the cycle hundreds of times before it finds a solution, but it can do that fairly easily now that we've turned off the competing model. If you plot the found $\theta$ values against time, you should get a plot similar to the following:
+
+#### Figure 4: Results of simulation solving for settling time of damped pendulum
+<img width="693" alt="image" src="https://github.com/user-attachments/assets/217ed55a-7ed3-41d2-a8ae-77f039f4c540">
+
 
