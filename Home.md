@@ -44,10 +44,10 @@ Each edge in a constraint hypergraph maps the values of its source set to the va
 |2 | 1 | 1 |
 |2 | 2 | 0 |
 
-Note that every possible pair $A$ and $B$ need to be mapped to a corresponding value in $C$. We'll see later on how to take a subset of values  in the relation only. Such a method could encode this table, or we could just note that $C = A - B$. To pass this relationship into the hypergraph, we would just need to pass along a method that took in a value of $A$, a value of $B$, and returned the correct value of $C$. The package requires these methods to take in an arbitrary set of inputs specified by `*args, **kwargs`, as well as any keywords for specific arguments. For the example above, we might right a method like the following:
+Note that every possible pair $A$ and $B$ need to be mapped to a corresponding value in $C$. We'll see later on how to take a subset of values  in the relation only. Such a method could encode this table, or we could just note that $C = A - B$. To pass this relationship into the hypergraph, we would just need to pass along a method that took in a value of $A$, a value of $B$, and returned the correct value of $C$. The package requires these methods to take in an arbitrary set of inputs specified by `*args, **kwargs`, as well as any keywords for specific arguments. For the example above, we might write a method like the following:
 
 ```python
-def subtract_A_from_C(A, B, *args, **kwargs):
+def subtract_A_from_B(A, B, *args, **kwargs):
    return A - B
 ```
 
